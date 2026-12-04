@@ -1,0 +1,59 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: productos-api
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/productos_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  servlet:
+    multipart:
+      enabled: true
+      # Limite HTTP ligeramente superior a 5MB para que la regla de negocio
+      # pueda devolver un error descriptivo; archivos mayores son cortados
+      # por Spring y manejados con 413 en GlobalExceptionHandler.
+      max-file-size: 6MB
+      max-request-size: 7MB
+
+azure:
+  storage:
+    enabled: ${AZURE_STORAGE_ENABLED:true}
+    connection-string: ${AZURE_STORAGE_CONNECTION_STRING:}
+    container-name: ${AZURE_STORAGE_CONTAINER_NAME:productos-imagenes}
+    local-directory: ${LOCAL_STORAGE_DIR:./local-storage}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
